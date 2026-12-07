@@ -1,0 +1,5 @@
+{{- $role := promptChoiceOnce . "role" "Role of this machine" (list "workstation" "server") "workstation" -}}
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
+[data]
+role = {{ $role | quote }}

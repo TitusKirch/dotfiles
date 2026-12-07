@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Updates the coding agents that are installed: herdr-core, Claude Code and
+# Codex. .zshrc runs it in the background once a day, and it can be called by
+# hand at any time. Runs on the bash 3.2 that macOS ships.
+set -uo pipefail
+
+state=${XDG_CACHE_HOME:-$HOME/.cache}/update-agents
+status=0
+
+fail() {
+  printf '✖ %s: update failed\n' "$1"
+  [ -z "${2:-}" ] || printf '%s\n' "$2" | tail -n 5 | sed 's/^/    /'
+  status=1
+}
+
+version() { "$1" --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+[^ ]*' | head -n 1; }
+
+update() {
+  local name=$1 bin=$2 old new output
+  command -v "$bin" >/dev/null || return 0
+  old=$(version "$bin")
+  if ! output=$("$bin" update </dev/null 2>&1); then
+    fail "$name" "$output"
+    return
+  fi
+  new=$(version "$bin")
+  if [ -z "$new" ]; then
+    fail "$name" "$output"
+  elif [ "$old" != "$new" ]; then
+    printf '⬆ %s: %s → %s\n' "$name" "${old:-?}" "$new"
+  else
+    printf '✔ %s is current (%s)\n' "$name" "$new"
+  fi
+}
+
+# The agents learn how to use hc from a skill, which has to match its version.
+write_hc_skill() {
+  local body dir
+  command -v hc >/dev/null || return 0
+  if ! body=$(hc --skill 2>/dev/null) || [ -z "$body" ]; then
+    fail 'hc skill'
+    return
+  fi
+  for dir in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
+    [ -d "$dir" ] || continue
+    mkdir -p "$dir/hc"
+    printf -- '---\nname: hc\ndescription: Run programs and coding agents in persistent terminals with hc (herdr-core) - start, read, send keys, wait, attach.\n---\n\n%s\n' "$body" >"$dir/hc/SKILL.md.tmp"
+    mv -f "$dir/hc/SKILL.md.tmp" "$dir/hc/SKILL.md"
+  done
+}
+
+update herdr-core hc
+update 'Claude Code' claude
+update Codex codex
+write_hc_skill
+
+# .zshrc points at the log while this file exists.
+mkdir -p "$state"
+if [ "$status" -eq 0 ]; then rm -f "$state/failed"; else : >"$state/failed"; fi
+exit "$status"

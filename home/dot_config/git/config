@@ -1,0 +1,8 @@
+# Shared settings only. Git also reads ~/.gitconfig, which wins and holds the
+# identity and signing key of the machine.
+[core]
+	pager = "if command -v delta >/dev/null; then delta; else less; fi"
+[delta]
+	navigate = true
+	line-numbers = true
+	syntax-theme = Dracula

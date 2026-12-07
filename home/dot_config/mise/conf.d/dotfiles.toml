@@ -1,0 +1,14 @@
+# Tools for every machine. `mise use -g` writes to ~/.config/mise/config.toml,
+# which stays local to the machine.
+[tools]
+node = "lts"
+starship = "latest"
+fzf = "latest"
+zoxide = "latest"
+bat = "latest"
+delta = "latest"
+eza = { version = "latest", os = ["linux"] } # no macOS binaries, use Homebrew there
+
+[settings]
+# Follow the .nvmrc and .node-version files of existing projects.
+idiomatic_version_file_enable_tools = ["node"]

@@ -1,0 +1,1 @@
+# Keeps ~/.local/share private (0700), the externals would create it as 0755.

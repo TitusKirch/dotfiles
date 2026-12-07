@@ -1,0 +1,3 @@
+# Login shells. Non-interactive ones never read .zshrc, and both herdr-core and
+# Codex take their environment from such a shell, so PATH has to be set here.
+. "$HOME/.config/shell/path.sh"

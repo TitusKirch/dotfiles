@@ -1,0 +1,6 @@
+# Machine-local settings never come from this repository.
+.config/shell/local.sh
+
+{{ if ne .role "server" }}
+.config/herdr-core
+{{ end }}

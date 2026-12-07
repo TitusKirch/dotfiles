@@ -1,0 +1,63 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+# Every block draws both of its own arrows, so a hidden one leaves no gap.
+# The arrows need a font with Powerline symbols.
+format = """
+$hostname$directory$git_branch$git_status$nodejs$php$cmd_duration
+$character"""
+palette = "dracula"
+
+[palettes.dracula]
+ink = "#282a36"
+red = "#ff8a8a"
+orange = "#ffb86c"
+yellow = "#f1fa8c"
+green = "#50fa7b"
+cyan = "#8be9fd"
+purple = "#bd93f9"
+grey = "#a9b1d6"
+
+[hostname]
+ssh_only = false
+# Servers stand out, so that a command does not land on the wrong machine.
+{{- $host := ternary "orange" "grey" (eq .role "server") }}
+format = "[ $hostname ](bold fg:ink bg:{{ $host }})[](fg:{{ $host }})"
+
+[directory]
+truncation_length = 0
+truncate_to_repo = false
+format = "[](fg:cyan inverted)[ $path$read_only ](bold fg:ink bg:cyan)[](fg:cyan)"
+read_only = " ro"
+
+[git_branch]
+symbol = ""
+format = "[](fg:purple inverted)[ $symbol $branch ](bold fg:ink bg:purple)[](fg:purple)"
+
+[git_status]
+format = "([](fg:red inverted)[ $all_status$ahead_behind](bold fg:ink bg:red)[](fg:red))"
+conflicted = "=${count} "
+stashed = ""
+deleted = "x${count} "
+renamed = "r${count} "
+modified = "!${count} "
+staged = "+${count} "
+untracked = "?${count} "
+ahead = "⇡${count} "
+behind = "⇣${count} "
+diverged = "⇡${ahead_count} ⇣${behind_count} "
+
+[nodejs]
+version_format = "${major}"
+format = "[](fg:green inverted)[ node $version ](bold fg:ink bg:green)[](fg:green)"
+
+[php]
+version_format = "${major}.${minor}"
+format = "[](fg:green inverted)[ php $version ](bold fg:ink bg:green)[](fg:green)"
+
+[cmd_duration]
+min_time = 2000
+format = "[](fg:yellow inverted)[ $duration ](bold fg:ink bg:yellow)[](fg:yellow)"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"

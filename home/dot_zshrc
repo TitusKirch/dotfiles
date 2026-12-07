@@ -1,0 +1,71 @@
+# Managed by chezmoi: https://github.com/TitusKirch/dotfiles
+# Machine-local settings belong in ~/.config/shell/local.sh.
+
+. "$HOME/.config/shell/path.sh"
+[[ -r ~/.config/shell/local.sh ]] && . ~/.config/shell/local.sh
+
+# Oh My Zsh. The prompt comes from Starship, so no theme.
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME=""
+plugins=(docker git ssh)
+(( $+commands[php] )) && plugins+=(laravel)
+(( $+commands[code] )) && plugins+=(vscode)
+[[ -r $ZSH/oh-my-zsh.sh ]] && source $ZSH/oh-my-zsh.sh
+
+# Tools. Each one is skipped when it is not installed.
+if (( $+commands[mise] )); then
+  # On WSL, mise would look into every Windows folder in PATH, which is slow.
+  # They are hidden while it starts and come back at the end.
+  () {
+    local -a windows=(${(M)path:#/mnt/*})
+    path=(${path:#/mnt/*})
+    eval "$(mise activate zsh)"
+    path+=($windows)
+  }
+fi
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+[[ -t 0 ]] && (( $+commands[fzf] )) && source <(fzf --zsh)
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+if (( $+commands[forgemap] )); then
+  eval "$(forgemap shell-init zsh)"
+  eval "$(forgemap completion zsh)"
+fi
+[[ -s $BUN_INSTALL/_bun ]] && source "$BUN_INSTALL/_bun"
+
+for _file in ~/.config/shell/*.zsh(N); do source $_file; done
+unset _file
+
+# New shells start in ~/projects. ZSHRC_INITIALIZED is deliberately not
+# exported: `source ~/.zshrc` keeps the folder, a new shell does not inherit it.
+if [[ -z $ZSHRC_INITIALIZED ]]; then
+  [[ $PWD == $HOME && -d ~/projects ]] && cd ~/projects
+  ZSHRC_INITIALIZED=1
+fi
+
+# Suggestions first, highlighting last: it has to wrap every other widget.
+for _file in zsh-autosuggestions zsh-syntax-highlighting; do
+  _file=~/.local/share/zsh/$_file/$_file.zsh
+  [[ -r $_file ]] && source $_file
+done
+unset _file
+
+if [[ -o interactive && -z $ZSH_EXECUTION_STRING ]]; then
+  # Update the coding agents in the background, with the first shell of the day.
+  zmodload -F zsh/datetime b:strftime p:EPOCHSECONDS
+  () {
+    local state=${XDG_CACHE_HOME:-$HOME/.cache}/update-agents today
+    strftime -s today %F $EPOCHSECONDS
+    [[ -e $state/failed ]] && print "update-agents failed, see $state/log"
+    [[ -r $state/day && $(<$state/day) == $today ]] && return
+    (( $+commands[update-agents] )) || return
+    mkdir -p $state && print -r -- $today >| $state/day
+    update-agents >| $state/log 2>&1 </dev/null &!
+  }
+
+  # Herdr restores a lost pane under its old ID, but only with an empty shell.
+  # local.sh names the dashboard pane: HERDR_DASHBOARD_PANE=<its $HC_TERMINAL_ID>
+  if [[ -n $HERDR_DASHBOARD_PANE && $HC_TERMINAL_ID == $HERDR_DASHBOARD_PANE && -z $HERDR_DASHBOARD ]]; then
+    export HERDR_DASHBOARD=1 # nested shells do not start a second btop
+    btop
+  fi
+fi
