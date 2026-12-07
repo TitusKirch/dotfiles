@@ -5,10 +5,12 @@
 name: CI
 
 on:
+  push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
-      - dev
     types: [opened, synchronize, reopened, ready_for_review]
 
 # NO `paths-ignore`, AND THAT IS THE POINT OF THE GATE. A change touching only
@@ -24,3 +26,18 @@ jobs:
   check:
     name: CI
     uses: kirchDev/workflows/.github/workflows/_ci-check.yml@1d7a1746b99aa4e6c717d044f37ea98d3a8f6bfc # v0.18.0
+
+  dotfiles:
+    name: Dotfiles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - run: sudo apt-get update && sudo apt-get install -y zsh
+      - name: Render and check both roles
+        run: sh scripts/check-dotfiles.sh
+      - name: Search the whole history for secrets
+        run: gitleaks git . --redact --no-banner

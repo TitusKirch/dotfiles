@@ -30,6 +30,8 @@
     "check": "pnpm lint && pnpm format && pnpm typecheck && pnpm check:policy",
     "check:fix": "pnpm lint:fix && pnpm format:fix",
     "check:policy": "node scripts/check-policy-parity.ts",
+    "check:public": "sh scripts/check-public.sh",
+    "check:dotfiles": "sh scripts/check-dotfiles.sh",
     "skills:update": "pnpm dlx skills@latest update -p -y",
     "taze": "taze",
     "taze:w": "taze -w",
