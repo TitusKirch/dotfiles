@@ -10,27 +10,16 @@
     }
   ],
   "commit": {
-    "language": "en",
-    "scopes": "auto"
+    "language": "en"
   },
   "pr": {
-    "base": "main",
-    "title": {
-      "convention": "conventional"
-    }
+    "base": "main"
   },
   "mergeDeps": {
     "merge": "grouped"
   },
-  "pruneBranches": {
-    "age": 90,
-    "protect": []
-  },
   "issue": {
     "tracker": "github",
-    "title": {
-      "convention": "plain"
-    },
     "labels": {
       "exclude": ["stack:*", "dependencies"]
     },
@@ -38,5 +27,8 @@
       "template": null
     }
   },
-  "work": false
+  "work": false,
+  "maintainRepo": {
+    "schedule": true
+  }
 }
