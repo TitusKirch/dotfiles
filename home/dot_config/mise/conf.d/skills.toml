@@ -1,4 +1,4 @@
-# Agent skills, for workstations. mise fetches them, `sync-skills` links
+# Agent skills. mise fetches them, `sync-skills` links
 # them into the folders below. Declared skills are still experimental.
 [settings]
 experimental = true

@@ -1,3 +1,0 @@
-# New Herdr terminals use zsh. The login shell stays untouched, so a plain SSH
-# login keeps working if this setup ever breaks.
-shell = ["zsh"]

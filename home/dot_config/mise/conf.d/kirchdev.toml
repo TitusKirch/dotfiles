@@ -1,4 +1,4 @@
-# Own CLI tools, for workstations. Ansible installs them on servers.
+# Own CLI tools, as binaries from their GitHub releases.
 [tools]
 "github:kirchDev/forgemap" = "latest"
 "github:kirchDev/bumpthis" = { version = "latest", version_prefix = "bumpthis-v" }

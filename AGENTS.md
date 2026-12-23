@@ -8,7 +8,7 @@ Personal dotfiles, managed with [chezmoi](https://chezmoi.io). `.chezmoiroot` po
 ## Commands
 
 - `pnpm check` lints, formats and typechecks the tooling.
-- `pnpm check:dotfiles` renders both roles into a temporary home and checks the shell files.
+- `pnpm check:dotfiles` renders the dotfiles into a temporary home and checks the shell files.
 - `pnpm check:public` searches for secrets and for the names in `~/.config/dotfiles/private-names`.
 - `mise install` provides chezmoi, gitleaks and shellcheck. zsh comes from the system.
 
@@ -18,7 +18,7 @@ Personal dotfiles, managed with [chezmoi](https://chezmoi.io). `.chezmoiroot` po
 - Edit the files in `home/`, never the rendered ones in `~`.
 - Use `$HOME`, never a fixed home path. Everything has to work on Linux and macOS, as root and as a normal user.
 - Guard every tool in `.zshrc`, so that a shell starts without it.
-- Prefer a check at runtime over a template. Templates are for the role (`workstation` or `server`).
+- Prefer a check at runtime over a template. There are no roles: workstation and laptop get the same, servers belong to Ansible.
 - `path.sh` and the scripts are POSIX sh, `update-agents` has to run on bash 3.2.
 - Do not alias standard commands such as `ls` or `cat`: coding agents inherit the aliases.
 - zsh plugins and GitHub Actions are pinned to a commit.

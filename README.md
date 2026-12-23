@@ -14,8 +14,6 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init TitusKirch
 ~/.local/bin/chezmoi apply
 ```
 
-chezmoi asks once for the role of the machine: `workstation` or `server`.
-
 > [!WARNING]
 > These are my personal settings, and applying them replaces your `.zshrc` and `.zprofile`. Read them and take what you like instead of running them as they are.
 
@@ -29,16 +27,9 @@ chezmoi asks once for the role of the machine: `workstation` or `server`.
 - **🤖 `update-agents`** keeps herdr-core, Claude Code, Codex, the mise tools and the skills current, once a day in the background
 - **📊 Dashboard** that brings btop back in its [Herdr](https://herdr.dev) pane after a reboot
 
-## 🖥️ Roles
+## 🖥️ Machines
 
-|                              | `workstation` | `server` |
-| :--------------------------- | :-----------: | :------: |
-| Shell, prompt and tools      |      ✅       |    ✅    |
-| Own CLIs and agent skills    |      ✅       |    –     |
-| zsh for new Herdr terminals  |       –       |    ✅    |
-| Host name in the prompt      |     grey      |  orange  |
-
-Servers get the CLIs from Ansible. The login shell is never changed. Shared accounts and Kubernetes nodes do not get these dotfiles.
+My workstation and my laptop get exactly the same. Servers do not get these dotfiles, Ansible sets them up. The login shell is never changed.
 
 ## 🔧 Local settings
 
