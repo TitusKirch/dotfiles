@@ -24,7 +24,9 @@ chezmoi asks once for the role of the machine: `workstation` or `server`.
 - **🐚 zsh** with Oh My Zsh, autosuggestions and syntax highlighting
 - **🚀 [Starship](https://starship.rs)** prompt in Dracula colours: host, path, branch, git status, Node or PHP version and duration
 - **🧰 [mise](https://mise.jdx.dev)** for Node and the tools: fzf, zoxide, eza, bat and delta
-- **🤖 `update-agents`** keeps herdr-core, Claude Code and Codex current, once a day in the background
+- **📦 Own CLIs**: [forgemap](https://github.com/kirchDev/forgemap), [bumpthis](https://github.com/kirchDev/bumpthis) and [gitignore-sync](https://github.com/kirchDev/gitignore-sync)
+- **🧠 Agent skills** for Claude Code and Codex, fetched and linked by mise
+- **🤖 `update-agents`** keeps herdr-core, Claude Code, Codex, the mise tools and the skills current, once a day in the background
 - **📊 Dashboard** that brings btop back in its [Herdr](https://herdr.dev) pane after a reboot
 
 ## 🖥️ Roles
@@ -32,10 +34,11 @@ chezmoi asks once for the role of the machine: `workstation` or `server`.
 |                              | `workstation` | `server` |
 | :--------------------------- | :-----------: | :------: |
 | Shell, prompt and tools      |      ✅       |    ✅    |
+| Own CLIs and agent skills    |      ✅       |    –     |
 | zsh for new Herdr terminals  |       –       |    ✅    |
 | Host name in the prompt      |     grey      |  orange  |
 
-The login shell is never changed. Shared accounts and Kubernetes nodes do not get these dotfiles.
+Servers get the CLIs from Ansible. The login shell is never changed. Shared accounts and Kubernetes nodes do not get these dotfiles.
 
 ## 🔧 Local settings
 

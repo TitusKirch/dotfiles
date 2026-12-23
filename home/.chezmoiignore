@@ -1,6 +1,10 @@
 # Machine-local settings never come from this repository.
 .config/shell/local.sh
 
-{{ if ne .role "server" }}
+{{ if eq .role "server" }}
+.config/mise/conf.d/kirchdev.toml
+.config/mise/conf.d/skills.toml
+.local/bin/sync-skills
+{{ else }}
 .config/herdr-core
 {{ end }}

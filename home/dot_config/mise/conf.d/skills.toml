@@ -1,0 +1,20 @@
+# Agent skills, for workstations. mise fetches them, `sync-skills` links
+# them into the folders below. Declared skills are still experimental.
+[settings]
+experimental = true
+
+[settings.skills]
+global_dirs = [".agents/skills", ".claude/skills"]
+
+[skills]
+tituskirch-docs = { source = "github:TitusKirch/skills", path = "skills/docs/*" }
+tituskirch-meta = { source = "github:TitusKirch/skills", path = "skills/meta/*" }
+tituskirch-repo = { source = "github:TitusKirch/skills", path = "skills/repo/*" }
+tituskirch-work = { source = "github:TitusKirch/skills", path = "skills/work/*" }
+kirchdev-bumpthis = { source = "github:kirchDev/bumpthis", path = "skills/*" }
+kirchdev-duxt = { source = "github:kirchDev/duxt", path = "skills/*" }
+kirchdev-forgemap = { source = "github:kirchDev/forgemap", path = "skills/*" }
+kirchdev-gitignore-sync = { source = "github:kirchDev/gitignore-sync", path = "skills/*" }
+diagnosing-bugs = { source = "github:mattpocock/skills", path = "skills/engineering/diagnosing-bugs" }
+grilling = { source = "github:mattpocock/skills", path = "skills/productivity/grilling" }
+tdd = { source = "github:mattpocock/skills", path = "skills/engineering/tdd" }

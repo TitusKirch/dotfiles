@@ -24,6 +24,7 @@ for role in workstation server; do
   # An unquoted ; starts a comment in a git config and cuts the command off.
   git config --file "$home/.config/git/config" core.pager | sh -n
   shellcheck "$home/.config/shell/path.sh" "$home/.local/bin/update-agents"
+  if [ "$role" = workstation ]; then shellcheck "$home/.local/bin/sync-skills"; fi
   for script in "$repo"/home/.chezmoiscripts/*; do
     case "$script" in
       *.tmpl) cz execute-template <"$script" | shellcheck - ;;
