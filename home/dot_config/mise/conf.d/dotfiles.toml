@@ -2,6 +2,7 @@
 # which stays local to the machine.
 [tools]
 node = "lts"
+pnpm = "latest" # projects pin their own version in package.json
 starship = "latest"
 fzf = "latest"
 zoxide = "latest"
