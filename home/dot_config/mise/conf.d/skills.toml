@@ -7,6 +7,7 @@ experimental = true
 global_dirs = [".agents/skills", ".claude/skills"]
 
 [skills]
+tituskirch-core = { source = "github:TitusKirch/skills", path = "cores/*" }
 tituskirch-docs = { source = "github:TitusKirch/skills", path = "skills/docs/*" }
 tituskirch-meta = { source = "github:TitusKirch/skills", path = "skills/meta/*" }
 tituskirch-repo = { source = "github:TitusKirch/skills", path = "skills/repo/*" }

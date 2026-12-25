@@ -1,37 +1,17 @@
 #!/bin/sh
 # Links the agent skills that mise has fetched, see conf.d/skills.toml.
-# Many skills of TitusKirch/skills also need tituskirch-core from the same
-# commit. It has no SKILL.md, so mise cannot install it and this script does.
+# mise leaves a folder that it did not link alone and still succeeds. That
+# skill would stay old for good, so this script fails instead.
 set -eu
 
 cd "$HOME"
 mkdir -p .agents/skills .claude/skills
-mise skills sync --global --prune
-
-# mise names the folder of a fetched skill after its commit.
-commit=$(readlink .agents/skills/issue | sed -n 's|.*/TitusKirch/skills/\([0-9a-f]\{40\}\)/.*|\1|p')
-if [ -z "$commit" ]; then
-  echo 'The skills are not linked by mise. Remove the old copies first.' >&2
+output=$(mise skills sync --global --prune 2>&1) || {
+  printf '%s\n' "$output" >&2
+  exit 1
+}
+skipped=$(printf '%s\n' "$output" | grep 'skipped ' || true)
+if [ -n "$skipped" ]; then
+  printf '%s\n' "$skipped" 'Remove these old copies first.' >&2
   exit 1
 fi
-
-core="$HOME/.local/share/tituskirch-core/$commit"
-if [ ! -d "$core" ]; then
-  tmp=$(mktemp -d)
-  trap 'rm -rf "$tmp"' EXIT
-  curl -fsSL -o "$tmp/skills.tar.gz" "https://codeload.github.com/TitusKirch/skills/tar.gz/$commit"
-  tar -xzf "$tmp/skills.tar.gz" -C "$tmp"
-  # Releases before the shared core do not have it and do not need it.
-  [ -d "$tmp/skills-$commit/cores/tituskirch-core" ] || exit 0
-  mkdir -p "${core%/*}"
-  mv "$tmp/skills-$commit/cores/tituskirch-core" "$core"
-fi
-
-for dir in .agents/skills .claude/skills; do
-  link="$dir/tituskirch-core"
-  if [ -e "$link" ] && [ ! -L "$link" ]; then
-    echo "$link is an old copy. Remove it first." >&2
-    exit 1
-  fi
-  ln -sfn "$core" "$link"
-done
