@@ -1,5 +1,3 @@
-alias fm='forgemap'
-alias fcd='forgemap cd'
 alias a='php artisan'
 alias nrd='nr dev'
 alias c.='code .'

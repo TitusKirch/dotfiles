@@ -2,7 +2,7 @@
   "$schema": "https://www.schemastore.org/package.json",
   "name": "dotfiles",
   "private": true,
-  "description": "Shell, prompt and CLI tools for my workstations and servers, managed with chezmoi.",
+  "description": "Shell, prompt and CLI tools for my workstation and laptop, managed with chezmoi.",
   "keywords": [
     "chezmoi",
     "dotfiles",
