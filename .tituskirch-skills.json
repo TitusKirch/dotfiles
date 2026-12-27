@@ -1,34 +1,3 @@
 {
-  "$schema": "https://raw.githubusercontent.com/TitusKirch/skills/main/tituskirch-skills.schema.json",
-  "forge": "github",
-  "language": "en",
-  "verify": "pnpm check && pnpm check:dotfiles && pnpm check:public",
-  "trustedBots": [
-    {
-      "id": 49699333,
-      "login": "dependabot[bot]"
-    }
-  ],
-  "commit": {
-    "language": "en"
-  },
-  "pr": {
-    "base": "main"
-  },
-  "mergeDeps": {
-    "merge": "grouped"
-  },
-  "issue": {
-    "tracker": "github",
-    "labels": {
-      "exclude": ["stack:*", "dependencies"]
-    },
-    "github": {
-      "template": null
-    }
-  },
-  "work": false,
-  "maintainRepo": {
-    "schedule": true
-  }
+  "$schema": "https://raw.githubusercontent.com/TitusKirch/skills/main/tituskirch-skills.schema.json"
 }
