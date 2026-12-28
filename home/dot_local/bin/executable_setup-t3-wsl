@@ -1,0 +1,66 @@
+#!/bin/sh
+# Explicit handoff from the Windows desktop app to the native T3 user service.
+set -eu
+
+fail() { echo "$*" >&2; exit 1; }
+case "$(uname -r)" in
+  *[Mm]icrosoft*) ;;
+  *) fail "Run setup-t3-wsl inside WSL." ;;
+esac
+[ "$#" -eq 0 ] || fail "Usage: setup-t3-wsl"
+[ "$(loginctl show-user "$(id -un)" -p Linger --value)" = yes ] ||
+  fail "Enable systemd user lingering first."
+systemctl --user show >/dev/null || fail "No systemd user session."
+if systemctl --user is-active --quiet t3code.service; then
+  echo "T3 service already active. Check t3 service status."
+  exit 0
+fi
+
+export T3CODE_HOME="${T3CODE_HOME:-$HOME/.t3}"
+case "$T3CODE_HOME" in /*) ;; *) fail "Use an absolute T3CODE_HOME." ;; esac
+lock="$T3CODE_HOME/userdata/server-owner.sqlite"
+idle() {
+  if [ -e "$lock" ]; then
+    command -v fuser >/dev/null || fail "Install psmisc to check the T3 home."
+    if fuser -s "$lock"; then
+      fail "T3 is still running. Turn off Local environment in the Windows app first."
+    fi
+  fi
+}
+idle
+[ ! -s "$T3CODE_HOME/service.env" ] ||
+  fail "Existing service.env. Review network settings and use t3 service install manually."
+
+bin="$HOME/.local/bin"
+cli="$bin/t3"
+mkdir -p "$bin"
+stage=$(mktemp -d "$bin/.t3-install.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+if [ -e "$cli" ] || [ -L "$cli" ]; then
+  if [ ! -f "$cli" ] || [ -L "$cli" ] || ! grep -Fq 'wsl-runtime/current' "$cli" ||
+    ! grep -Fq 'Written by T3 Code:' "$cli"; then
+    fail "Keeping existing t3. For a standalone CLI use t3 service install."
+  fi
+  cp -p "$cli" "$stage/desktop"
+  version=$("$cli" --version)
+  case "$version" in
+    "t3 v"[0-9]*) T3CODE_VERSION=${version#t3 v}; export T3CODE_VERSION ;;
+    *) fail "Cannot identify the desktop version." ;;
+  esac
+fi
+
+curl -fsSL https://t3.codes/install.sh -o "$stage/install.sh"
+T3CODE_INSTALL_BIN_DIR="$stage" sh "$stage/install.sh"
+installed=$("$stage/t3" --version)
+idle
+if [ -f "$stage/desktop" ]; then
+  [ "$installed" = "$version" ] || fail "Desktop and standalone versions differ."
+  cmp -s "$stage/desktop" "$cli" || fail "Launcher changed during setup."
+  ln -T "$stage/desktop" "$cli.wsl-backup"
+  mv -T "$stage/t3" "$cli"
+else
+  ln -T "$stage/t3" "$cli"
+fi
+"$cli" service install
+systemctl --user is-active --quiet t3code.service || fail "Check t3 service status."
+echo "Run t3 pair privately to connect the Windows app."
