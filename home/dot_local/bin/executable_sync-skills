@@ -1,0 +1,17 @@
+#!/bin/sh
+# Links the agent skills that mise has fetched, see conf.d/skills.toml.
+# mise leaves a folder that it did not link alone and still succeeds. That
+# skill would stay old for good, so this script fails instead.
+set -eu
+
+cd "$HOME"
+mkdir -p .agents/skills .claude/skills
+output=$(mise skills sync --global --prune 2>&1) || {
+  printf '%s\n' "$output" >&2
+  exit 1
+}
+skipped=$(printf '%s\n' "$output" | grep 'skipped ' || true)
+if [ -n "$skipped" ]; then
+  printf '%s\n' "$skipped" 'Remove these old copies first.' >&2
+  exit 1
+fi

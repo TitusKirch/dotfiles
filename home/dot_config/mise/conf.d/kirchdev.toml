@@ -1,0 +1,14 @@
+# Own CLI tools, as binaries from their GitHub releases.
+[tools]
+"github:kirchDev/forgemap" = "latest"
+"github:kirchDev/bumpthis" = { version = "latest", version_prefix = "bumpthis-v" }
+"github:kirchDev/gitignore-sync" = "latest"
+
+# mise holds back releases younger than a day. Our own need no such wait;
+# a pattern does not match here, only full names do.
+[settings]
+minimum_release_age_excludes = [
+  "github:kirchDev/forgemap",
+  "github:kirchDev/bumpthis",
+  "github:kirchDev/gitignore-sync",
+]

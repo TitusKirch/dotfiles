@@ -1,9 +1,12 @@
 #!/bin/sh
 # Runs again whenever the tool list changes:
 # {{ include "dot_config/mise/conf.d/dotfiles.toml" | sha256sum }}
+# {{ include "dot_config/mise/conf.d/kirchdev.toml" | sha256sum }}
+# {{ include "dot_config/mise/conf.d/skills.toml" | sha256sum }}
 set -eu
 
 PATH="$HOME/.local/bin:$PATH"
 command -v mise >/dev/null || curl -fsSL https://mise.run | sh
 cd "$HOME"
 mise install --yes
+sync-skills

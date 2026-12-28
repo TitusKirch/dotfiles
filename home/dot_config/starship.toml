@@ -10,7 +10,6 @@ palette = "dracula"
 [palettes.dracula]
 ink = "#282a36"
 red = "#ff8a8a"
-orange = "#ffb86c"
 yellow = "#f1fa8c"
 green = "#50fa7b"
 cyan = "#8be9fd"
@@ -19,9 +18,7 @@ grey = "#a9b1d6"
 
 [hostname]
 ssh_only = false
-# Servers stand out, so that a command does not land on the wrong machine.
-{{- $host := ternary "orange" "grey" (eq .role "server") }}
-format = "[ $hostname ](bold fg:ink bg:{{ $host }})[](fg:{{ $host }})"
+format = "[ $hostname ](bold fg:ink bg:grey)[](fg:grey)"
 
 [directory]
 truncation_length = 0

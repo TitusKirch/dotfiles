@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Updates the coding agents that are installed: herdr-core, Claude Code and
-# Codex. .zshrc runs it in the background once a day, and it can be called by
+# Updates the coding agents that are installed (herdr-core, Claude Code and
+# Codex), the mise tools and the agent skills. .zshrc runs it in the background once a day, and it can be called by
 # hand at any time. Runs on the bash 3.2 that macOS ships.
 set -uo pipefail
 
@@ -49,9 +49,31 @@ write_hc_skill() {
   done
 }
 
+# From $HOME, so that only the global config counts and no project's.
+update_mise() {
+  local output
+  command -v mise >/dev/null || return 0
+  # Only the standalone install: Homebrew and apt update their own.
+  if [ -x "$HOME/.local/bin/mise" ] && ! output=$("$HOME/.local/bin/mise" self-update --yes </dev/null 2>&1); then
+    fail 'mise' "$output"
+  fi
+  if output=$(cd "$HOME" && mise upgrade --yes </dev/null 2>&1); then
+    printf '✔ mise tools are current\n'
+  else
+    fail 'mise tools' "$output"
+  fi
+  command -v sync-skills >/dev/null || return 0
+  if output=$(sync-skills </dev/null 2>&1); then
+    printf '✔ agent skills are current\n'
+  else
+    fail 'agent skills' "$output"
+  fi
+}
+
 update herdr-core hc
 update 'Claude Code' claude
 update Codex codex
+update_mise
 write_hc_skill
 
 # .zshrc points at the log while this file exists.
