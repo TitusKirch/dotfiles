@@ -27,6 +27,10 @@ STUB
 stub fuser <<'STUB'
 test -f "$HOME/busy"
 STUB
+stub tailscale <<'STUB'
+test "$*" = "status --json --peers=false"
+cat "$HOME/status"
+STUB
 stub curl <<'STUB'
 test "$3" = -o
 cp "$HOME/installer" "$4"
@@ -39,7 +43,10 @@ INSTALL
 stub standalone <<'STUB'
 case "$*" in
   --version) echo "t3 v0.1.18" ;;
-  "service install") touch "$HOME/active" ;;
+  "service install")
+    grep -qx 'T3CODE_LAN=false' "$T3CODE_HOME/service.env"
+    grep -qx "T3CODE_TAILSCALE_SERVE=$expected" "$T3CODE_HOME/service.env"
+    touch "$HOME/active" ;;
   *) exit 1 ;;
 esac
 STUB
@@ -63,9 +70,28 @@ reject
 rm "$HOME/busy"
 echo 'T3CODE_LAN=true' > "$T3CODE_HOME/service.env"
 reject
+grep -qx 'T3CODE_LAN=true' "$T3CODE_HOME/service.env"
 rm "$T3CODE_HOME/service.env"
+echo '{"BackendState": "Running"}' > "$HOME/status"
+export expected=true
 setup-t3-wsl >/dev/null
 test -f "$HOME/active"
 cmp "$bin/t3.wsl-backup" "$HOME/original"
 cmp "$bin/t3" "$HOME/standalone"
 setup-t3-wsl >/dev/null
+
+test "$(stat -c %a "$T3CODE_HOME/service.env")" = 600
+
+# A desktop runtime without a launcher still selects the matching version.
+mkdir -p "$T3CODE_HOME/wsl-runtime/current"
+cp "$HOME/original" "$T3CODE_HOME/wsl-runtime/current/t3"
+export expected=false
+for state in stopped unavailable; do
+  rm "$bin/t3" "$HOME/active" "$T3CODE_HOME/service.env"
+  case "$state" in
+    stopped) echo '{"BackendState":"Stopped"}' > "$HOME/status" ;;
+    unavailable) rm "$HOME/status" ;;
+  esac
+  setup-t3-wsl >/dev/null
+  test -f "$HOME/active"
+done

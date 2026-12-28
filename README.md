@@ -45,11 +45,15 @@ The git identity and signing key stay in `~/.gitconfig`.
 
 `chezmoi apply` installs the `setup-t3-wsl` command. Run it explicitly from a separate WSL terminal. The Windows app becomes a client and the [T3 user service](https://github.com/pingdotgg/t3code/blob/main/docs/user/background-service.md) owns the existing WSL data.
 
-1. Check that WSL uses systemd and that lingering is enabled for your user. Install `psmisc` for `fuser` when migrating. Check `t3 --version` before switching.
+1. Check that WSL uses systemd and that lingering is enabled for your user. Install `psmisc` for `fuser` when migrating. For tailnet access, connect Tailscale inside WSL first. Enable MagicDNS and HTTPS certificates and give the service user permission to run Tailscale Serve.
 2. Finish active turns and terminals. In Windows, switch off **Settings → Environments → Local environment** and let the app restart. This stops its managed backend.
 3. Back up the entire stopped WSL T3 home (default `~/.t3`) outside the repository. Keep the same user and data directory. Never run two servers against it.
-4. Run `setup-t3-wsl`. It installs the desktop launcher's version or the current stable CLI on a fresh machine. It keeps the old launcher at `~/.local/bin/t3.wsl-backup`. The new service defaults to local access.
-5. Check `t3 service status`. Run `t3 pair` privately and add the link under **Settings → Environments**. Verify your projects, history, terminals and editor integration. Close the app and check the service again. Keep WSL running — a systemd user service alone does not keep the distro awake.
+4. Run `setup-t3-wsl`. It matches the WSL desktop runtime even if the CLI launcher is missing. Fresh installs use the current stable CLI. The script saves an existing desktop launcher at `~/.local/bin/t3.wsl-backup`.
+5. Check `t3 service status`. With Tailscale connected, verify the HTTPS route with `tailscale serve status` and run `t3 pair --tailscale` privately. For local access use `t3 pair`. Add the link under **Settings → Environments**. Verify your projects, history, terminals and editor integration. Close the app and check the service again. Keep WSL running — a systemd user service alone does not keep the distro awake.
+
+On first setup, the script writes `T3CODE_LAN=false` to the private `service.env` in the T3 home. When the WSL Tailscale node is running, it also sets `T3CODE_TAILSCALE_SERVE=true` so [T3 manages HTTPS](https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/remote-access.md#tailscale-https) on TCP 443. Allow only the intended clients in your tailnet policy. An active service alone does not confirm that HTTPS is reachable.
+
+If Tailscale is unavailable during setup, access stays local. To enable it later on an existing service, set `T3CODE_TAILSCALE_SERVE=true` in its `service.env`, review the LAN setting and run `t3 service restart` between tasks. The setup command leaves existing service configurations alone.
 
 Use [linked environments](https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md) for other machines. Configure access separately on each host. Keep pairing links and credentials out of the repository.
 
