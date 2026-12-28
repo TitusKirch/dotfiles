@@ -28,21 +28,30 @@ idle() {
   fi
 }
 idle
-[ ! -s "$T3CODE_HOME/service.env" ] ||
+env_file="$T3CODE_HOME/service.env"
+if [ -e "$env_file" ] || [ -L "$env_file" ]; then
   fail "Existing service.env. Review network settings and use t3 service install manually."
+fi
 
 bin="$HOME/.local/bin"
 cli="$bin/t3"
 mkdir -p "$bin"
 stage=$(mktemp -d "$bin/.t3-install.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
+runtime=
 if [ -e "$cli" ] || [ -L "$cli" ]; then
   if [ ! -f "$cli" ] || [ -L "$cli" ] || ! grep -Fq 'wsl-runtime/current' "$cli" ||
     ! grep -Fq 'Written by T3 Code:' "$cli"; then
     fail "Keeping existing t3. For a standalone CLI use t3 service install."
   fi
   cp -p "$cli" "$stage/desktop"
-  version=$("$cli" --version)
+  runtime=$cli
+elif [ -x "$T3CODE_HOME/wsl-runtime/current/t3" ]; then
+  # The Windows app can run its backend without installing a CLI launcher.
+  runtime="$T3CODE_HOME/wsl-runtime/current/t3"
+fi
+if [ -n "$runtime" ]; then
+  version=$("$runtime" --version)
   case "$version" in
     "t3 v"[0-9]*) T3CODE_VERSION=${version#t3 v}; export T3CODE_VERSION ;;
     *) fail "Cannot identify the desktop version." ;;
@@ -52,15 +61,34 @@ fi
 curl -fsSL https://t3.codes/install.sh -o "$stage/install.sh"
 T3CODE_INSTALL_BIN_DIR="$stage" sh "$stage/install.sh"
 installed=$("$stage/t3" --version)
+if [ -n "$runtime" ] && [ "$installed" != "$version" ]; then
+  fail "Desktop and standalone versions differ."
+fi
 idle
+
+# Only the Linux node can publish this service. Keep the listener off the LAN.
+serve=false
+if command -v tailscale >/dev/null && tailscale status --json --peers=false > "$stage/status" 2>/dev/null &&
+  grep -Eq '"BackendState"[[:space:]]*:[[:space:]]*"Running"' "$stage/status"; then
+  serve=true
+fi
 if [ -f "$stage/desktop" ]; then
-  [ "$installed" = "$version" ] || fail "Desktop and standalone versions differ."
   cmp -s "$stage/desktop" "$cli" || fail "Launcher changed during setup."
   ln -T "$stage/desktop" "$cli.wsl-backup"
   mv -T "$stage/t3" "$cli"
 else
   ln -T "$stage/t3" "$cli"
 fi
+(
+  umask 077
+  mkdir -p "$T3CODE_HOME"
+  set -C
+  printf '%s\n' T3CODE_LAN=false "T3CODE_TAILSCALE_SERVE=$serve" > "$env_file"
+)
 "$cli" service install
 systemctl --user is-active --quiet t3code.service || fail "Check t3 service status."
-echo "Run t3 pair privately to connect the Windows app."
+if [ "$serve" = true ]; then
+  echo "T3 requested Tailscale HTTPS. Verify with tailscale serve status, then run t3 pair --tailscale privately."
+else
+  echo "Tailscale is unavailable or disconnected. Local access only. Run t3 pair privately."
+fi
