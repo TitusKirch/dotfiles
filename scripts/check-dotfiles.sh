@@ -29,6 +29,7 @@ for script in "$repo"/home/.chezmoiscripts/*; do
     *) shellcheck "$script" ;;
   esac
 done
+sh "$repo/scripts/check-t3-wsl.sh" "$home"
 echo "✔ dotfiles"
 
 shellcheck "$repo"/scripts/*.sh
