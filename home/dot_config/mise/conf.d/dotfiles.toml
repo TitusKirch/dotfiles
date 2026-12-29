@@ -3,6 +3,7 @@
 [tools]
 node = "lts"
 pnpm = "latest" # projects pin their own version in package.json
+agy = "latest" # Google Antigravity CLI
 starship = "latest"
 fzf = "latest"
 zoxide = "latest"
