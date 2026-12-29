@@ -9,7 +9,10 @@ const config: Configuration = {
   },
   '*.{json,jsonc,yml,yaml}': (filenames) => {
     const files = filenames.filter((f) => !f.includes('pnpm-lock.yaml'));
-    return files.length > 0 ? `pnpm exec oxfmt ${files.join(' ')}` : [];
+    // oxfmt ignores home/ and fails when nothing else is staged.
+    return files.length > 0
+      ? `pnpm exec oxfmt --no-error-on-unmatched-pattern ${files.join(' ')}`
+      : [];
   },
   '*.{js,ts,mjs,cjs}': (filenames) => [
     `pnpm exec oxlint --fix --deny-warnings ${filenames.join(' ')}`,

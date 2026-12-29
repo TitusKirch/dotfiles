@@ -1,0 +1,17 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Claude Code writes this file itself. Only `attribution` is managed here: no
+credits in commits and pull requests. Everything else stays as it is, and
+without a change the file stays byte for byte the same. Invalid JSON fails. */ -}}
+{{- $attribution := dict "commit" "" "pr" "" "sessionUrl" false -}}
+{{- $settings := dict -}}
+{{- if trim .chezmoi.stdin -}}
+{{-   $settings = fromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- if not (kindIs "map" $settings) -}}
+{{-   fail "~/.claude/settings.json is not a JSON object" -}}
+{{- end -}}
+{{- if deepEqual (get $settings "attribution") $attribution -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   set $settings "attribution" $attribution | toPrettyJson "  " -}}
+{{- end -}}
