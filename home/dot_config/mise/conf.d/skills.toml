@@ -1,5 +1,6 @@
-# Agent skills. mise fetches them, `sync-skills` links
-# them into the folders below. Declared skills are still experimental.
+# Agent skills, each from the latest GitHub release of its repo. mise fetches
+# them, `sync-skills` links them into the folders below. kirchdev.toml sets how
+# old a release has to be. Declared skills are still experimental.
 [settings]
 experimental = true
 
@@ -7,15 +8,15 @@ experimental = true
 global_dirs = [".agents/skills", ".claude/skills"]
 
 [skills]
-tituskirch-core = { source = "github:TitusKirch/skills", path = "cores/*" }
-tituskirch-docs = { source = "github:TitusKirch/skills", path = "skills/docs/*" }
-tituskirch-meta = { source = "github:TitusKirch/skills", path = "skills/meta/*" }
-tituskirch-repo = { source = "github:TitusKirch/skills", path = "skills/repo/*" }
-tituskirch-work = { source = "github:TitusKirch/skills", path = "skills/work/*" }
-kirchdev-bumpthis = { source = "github:kirchDev/bumpthis", path = "skills/*" }
-kirchdev-duxt = { source = "github:kirchDev/duxt", path = "skills/*" }
-kirchdev-forgemap = { source = "github:kirchDev/forgemap", path = "skills/*" }
-kirchdev-gitignore-sync = { source = "github:kirchDev/gitignore-sync", path = "skills/*" }
-diagnosing-bugs = { source = "github:mattpocock/skills", path = "skills/engineering/diagnosing-bugs" }
-grilling = { source = "github:mattpocock/skills", path = "skills/productivity/grilling" }
-tdd = { source = "github:mattpocock/skills", path = "skills/engineering/tdd" }
+tituskirch-core = { source = "github:TitusKirch/skills", path = "cores/*", version = "latest" }
+tituskirch-docs = { source = "github:TitusKirch/skills", path = "skills/docs/*", version = "latest" }
+tituskirch-meta = { source = "github:TitusKirch/skills", path = "skills/meta/*", version = "latest" }
+tituskirch-repo = { source = "github:TitusKirch/skills", path = "skills/repo/*", version = "latest" }
+tituskirch-work = { source = "github:TitusKirch/skills", path = "skills/work/*", version = "latest" }
+kirchdev-bumpthis = { source = "github:kirchDev/bumpthis", path = "skills/*", version = "latest" }
+kirchdev-duxt = { source = "github:kirchDev/duxt", path = "skills/*", version = "latest" }
+kirchdev-forgemap = { source = "github:kirchDev/forgemap", path = "skills/*", version = "latest" }
+kirchdev-gitignore-sync = { source = "github:kirchDev/gitignore-sync", path = "skills/*", version = "latest" }
+diagnosing-bugs = { source = "github:mattpocock/skills", path = "skills/engineering/diagnosing-bugs", version = "latest" }
+grilling = { source = "github:mattpocock/skills", path = "skills/productivity/grilling", version = "latest" }
+tdd = { source = "github:mattpocock/skills", path = "skills/engineering/tdd", version = "latest" }
