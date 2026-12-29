@@ -25,6 +25,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init TitusKirch
 - **📦 Own CLIs**: [forgemap](https://github.com/kirchDev/forgemap), [bumpthis](https://github.com/kirchDev/bumpthis) and [gitignore-sync](https://github.com/kirchDev/gitignore-sync)
 - **🧠 Agent skills** for Claude Code and Codex, fetched and linked by mise
 - **🤖 `update-agents`** keeps herdr-core, Claude Code, Codex, the mise tools and the skills current, once a day in the background
+- **✍️ No agent credits**: Claude Code adds none to commits and pull requests, its other settings stay untouched
 - **📊 Dashboard** that brings btop back in its [Herdr](https://herdr.dev) pane after a reboot
 
 ## 🖥️ Machines
