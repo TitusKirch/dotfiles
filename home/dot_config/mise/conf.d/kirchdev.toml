@@ -4,11 +4,15 @@
 "github:kirchDev/bumpthis" = { version = "latest", version_prefix = "bumpthis-v" }
 "github:kirchDev/gitignore-sync" = "latest"
 
-# mise holds back releases younger than a day. Our own need no such wait;
-# a pattern does not match here, only full names do.
+# Hold back releases by others for three days, tools and skills alike. Our own
+# need no such wait; a pattern does not match here, only full names do. Keep all
+# of them in this one array: mise may not merge it across the conf.d files.
 [settings]
+minimum_release_age = "3d"
 minimum_release_age_excludes = [
-  "github:kirchDev/forgemap",
+  "github:TitusKirch/skills",
   "github:kirchDev/bumpthis",
+  "github:kirchDev/duxt",
+  "github:kirchDev/forgemap",
   "github:kirchDev/gitignore-sync",
 ]
