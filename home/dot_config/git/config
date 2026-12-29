@@ -1,5 +1,14 @@
-# Shared settings only. Git also reads ~/.gitconfig, which wins and holds the
-# identity and signing key of the machine.
+# Git reads ~/.gitconfig afterwards, so existing device settings win.
+[user]
+	name = Titus Kirch
+	email = titus.kirch@kirch.dev
+	signingKey = ~/.ssh/id_ed25519_signing.pub
+[gpg]
+	format = ssh
+[commit]
+	gpgSign = true
+[tag]
+	gpgSign = true
 [core]
 	pager = "if command -v delta >/dev/null; then delta; else less; fi"
 [delta]

@@ -39,7 +39,32 @@ Anything that is private or differs per machine goes into `~/.config/shell/local
 HERDR_DASHBOARD_PANE=t42   # `echo $HC_TERMINAL_ID` in the dashboard pane
 ```
 
-The git identity and signing key stay in `~/.gitconfig`.
+## Git identity and SSH signing
+
+Git reads the shared name, email and signing defaults from `~/.config/git/config`. Existing settings in `~/.gitconfig` and repository settings take precedence. Check which files supply overrides without printing key material:
+
+```sh
+git config --show-origin --name-only --get-regexp '^(user\.(name|email|signingkey)|gpg\.format|(commit|tag)\.gpgsign)$'
+```
+
+On each workstation or laptop, keep separate Ed25519 keys for login and signing. Reuse existing pairs. For a different signing path, set `user.signingKey` in `~/.gitconfig` to the public key path. Remove only redundant overrides if you want to inherit the shared values.
+
+For a new device, run the following with a running SSH agent. Choose a passphrase for each new key. The loop skips a pair if either file already exists. If a pair is incomplete, recover the missing file before continuing.
+
+```sh
+mkdir -p "$HOME/.ssh"
+chmod 700 "$HOME/.ssh"
+for key in "$HOME/.ssh/id_ed25519" "$HOME/.ssh/id_ed25519_signing"; do
+  if [ ! -e "$key" ] && [ ! -L "$key" ] && [ ! -e "$key.pub" ] && [ ! -L "$key.pub" ]; then
+    ssh-keygen -q -t ed25519 -f "$key"
+  fi
+done
+ssh-add "$HOME/.ssh/id_ed25519" "$HOME/.ssh/id_ed25519_signing"
+```
+
+Register only the public files on GitHub under **Settings → SSH and GPG keys**. Add `id_ed25519.pub` as an authentication key and `id_ed25519_signing.pub` as a signing key. Keep the private keys on that device.
+
+Git signs commits and tags by default. OpenSSH can use the matching private key from the agent or directly from the file beside the public key. If the public file is missing or neither source provides a usable private key, the operation fails. Restore the public file or reload the signing key with `ssh-add` after an agent restart. Git does not silently fall back to the login key or create an unsigned commit or tag.
 
 ## T3 Code in WSL (optional)
 
