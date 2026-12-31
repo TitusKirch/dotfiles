@@ -1,0 +1,28 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* T3 owns the rest of the file, including other cleanup rules. */ -}}
+{{- $settings := dict -}}
+{{- if trim .chezmoi.stdin -}}
+{{-   $settings = fromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- if not (kindIs "map" $settings) -}}
+{{-   fail "T3 settings must be a JSON object" -}}
+{{- end -}}
+{{- $before := toJson $settings -}}
+{{- $cleanup := dict -}}
+{{- if hasKey $settings "storageCleanup" -}}
+{{-   $cleanup = get $settings "storageCleanup" -}}
+{{- end -}}
+{{- if not (kindIs "map" $cleanup) -}}
+{{-   fail "T3 storageCleanup must be a JSON object" -}}
+{{- end -}}
+{{- $_ := set $cleanup "worktreeAfterDays" 14 -}}
+{{- $_ := set $cleanup "worktreeSettledAfterDays" 3 -}}
+{{- $_ := set $cleanup "worktreeOnMerge" true -}}
+{{- $_ := set $cleanup "worktreeOnDelete" true -}}
+{{- $_ := set $cleanup "worktreeKeepWhen" "uncommitted-changes" -}}
+{{- $_ := set $settings "storageCleanup" $cleanup -}}
+{{- if eq $before (toJson $settings) -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   toPrettyJson "  " $settings -}}
+{{- end -}}
