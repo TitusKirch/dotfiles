@@ -32,6 +32,7 @@ done
 ssh-agent sh "$repo/scripts/check-git.sh" "$home"
 sh "$repo/scripts/check-t3-wsl.sh" "$home"
 sh "$repo/scripts/check-claude-settings.sh" "$repo" "$tmp"
+sh "$repo/scripts/check-t3-settings.sh" "$repo" "$tmp"
 echo "✔ dotfiles"
 
 shellcheck "$repo"/scripts/*.sh

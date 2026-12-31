@@ -67,6 +67,10 @@ Register only the public files on GitHub under **Settings → SSH and GPG keys**
 
 Git signs commits and tags by default. OpenSSH can use the matching private key from the agent or directly from the file beside the public key. If the public file is missing or neither source provides a usable private key, the operation fails. Restore the public file or reload the signing key with `ssh-add` after an agent restart. Git does not silently fall back to the login key or create an unsigned commit or tag.
 
+## T3 Code cleanup
+
+Chezmoi updates five cleanup settings in `~/.t3/userdata/settings.json`. T3 can remove eligible worktrees after 14 days of inactivity, 3 days after settlement, a merge or thread deletion. The time limits also apply to scratch folders. Keep unique files outside scratch. The rules protect uncommitted changes and leave project overrides in place.
+
 ## T3 Code in WSL (optional)
 
 `chezmoi apply` installs the `setup-t3-wsl` command. Run it explicitly from a separate WSL terminal. The Windows app becomes a client and the [T3 user service](https://github.com/pingdotgg/t3code/blob/main/docs/user/background-service.md) owns the existing WSL data.
