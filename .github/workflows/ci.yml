@@ -25,7 +25,7 @@ permissions:
 jobs:
   check:
     name: CI
-    uses: kirchDev/workflows/.github/workflows/_ci-check.yml@1d7a1746b99aa4e6c717d044f37ea98d3a8f6bfc # v0.18.0
+    uses: kirchDev/workflows/.github/workflows/_ci-check.yml@0a717ed55ff19ce24c100bf33d61e99d1392c9ab # v0.28.0
 
   dotfiles:
     name: Dotfiles
@@ -35,7 +35,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
       - run: sudo apt-get update && sudo apt-get install -y zsh
       - name: Render and check the dotfiles
         run: sh scripts/check-dotfiles.sh
